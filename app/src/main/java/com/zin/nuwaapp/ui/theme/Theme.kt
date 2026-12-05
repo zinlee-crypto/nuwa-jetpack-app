@@ -1,41 +1,60 @@
 package com.zin.nuwaapp.ui.theme
 
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Color(0xFFD0BCFF),
-    secondary = Color(0xFFCCC2DC),
-    tertiary = Color(0xFFEFB8C8)
+val HolderBackground = Color(0xFF0E0E1A)
+val HolderCard = Color(0xFF1D1D2E)
+val HolderCardAlt = Color(0xFF262640)
+val HolderPurple = Color(0xFF7B61FF)
+val HolderBlue = Color(0xFF3D8BFF)
+val HolderText = Color(0xFFF2F2F8)
+val HolderTextMuted = Color(0xFF9A9AB0)
+val HolderGreen = Color(0xFF3DDC84)
+val HolderGold = Color(0xFFFFC107)
+val HolderPink = Color(0xFFF06292)
+val HolderGray = Color(0xFF8A8A9E)
+val HolderDanger = Color(0xFF5A2326)
+val HolderDangerText = Color(0xFFFF7A7A)
+
+val HolderGradient: Brush
+    get() = Brush.horizontalGradient(listOf(HolderPurple, HolderBlue))
+
+val AvatarColors = listOf(
+    Color(0xFFB388FF),
+    Color(0xFF4DB6AC),
+    Color(0xFF81C784),
+    Color(0xFF64B5F6),
+    Color(0xFFFFB74D),
+    Color(0xFFF06292),
+    Color(0xFFAED581),
+    Color(0xFF4DD0E1)
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = Color(0xFF6650a4),
-    secondary = Color(0xFF625b71),
-    tertiary = Color(0xFF7D5260)
+fun avatarColorFor(seed: Int): Color = AvatarColors[((seed % AvatarColors.size) + AvatarColors.size) % AvatarColors.size]
+
+private val HolderColorScheme = darkColorScheme(
+    primary = HolderPurple,
+    secondary = HolderBlue,
+    tertiary = Color(0xFF4DB6AC),
+    background = HolderBackground,
+    surface = HolderCard,
+    surfaceVariant = HolderCardAlt,
+    onBackground = HolderText,
+    onSurface = HolderText,
+    onPrimary = Color.White,
+    onSecondary = Color.White,
+    error = HolderDangerText
 )
 
 @Composable
 fun NuwaJetpackAppTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = true,
+    darkTheme: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-    MaterialTheme(colorScheme = colorScheme, typography = Typography, content = content)
+    MaterialTheme(colorScheme = HolderColorScheme, typography = Typography, content = content)
 }
