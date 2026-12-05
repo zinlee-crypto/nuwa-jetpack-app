@@ -35,237 +35,260 @@ fun HolderScreen(
     Box(modifier = Modifier.fillMaxSize().background(HolderBackground)) {
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
-            contentPadding = PaddingValues(vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(top = 16.dp, bottom = 24.dp)
         ) {
+            item {
+                Box(
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
+                        .background(HolderGradient).padding(vertical = 28.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("MR", fontSize = 40.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                        Spacer(Modifier.height(6.dp))
+                        Text("Muse Holder", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    }
+                }
+            }
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
-                        Text(
-                            "Muse Holder",
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = HolderText
-                        )
-                        Text(
-                            "${accounts.size} agent siap • ${accounts.count { it.isActive }} online",
-                            color = HolderTextMuted,
-                            fontSize = 13.sp
-                        )
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(
-                            onClick = onOpenSettings,
-                            colors = ButtonDefaults.buttonColors(containerColor = HolderCard),
-                            shape = RoundedCornerShape(12.dp)
-                        ) { Text("⚙", color = HolderText) }
-                        Button(
-                            onClick = { showAddDialog = true },
-                            colors = ButtonDefaults.buttonColors(containerColor = HolderPurple),
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier.background(HolderGradient, RoundedCornerShape(12.dp))
-                        ) { Text("+ Tambah", color = Color.White) }
-                    }
+                    Text("Masuk sebagai: zin (pemilik)", color = HolderTextMuted, fontSize = 14.sp)
+                    TextButton(onClick = onOpenSettings) { Text("Pengaturan", color = HolderTextMuted) }
                 }
             }
-
             item {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(HolderGradient)
-                        .clickable { onOpenBase() }
-                        .padding(18.dp)
-                ) {
-                    Column {
-                        Text("ZinBase", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                        Text(
-                            "${messages.size} pesan menunggu agent — Ruang Base: ketuk untuk buka ruang kerja",
-                            color = Color.White.copy(alpha = 0.85f),
-                            fontSize = 13.sp
-                        )
-                    }
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Button(
+                        onClick = { showAddDialog = true },
+                        enabled = accounts.size < HolderViewModel.MAX_ACCOUNTS,
+                        colors = ButtonDefaults.buttonColors(containerColor = HolderPurple),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.background(HolderGradient, RoundedCornerShape(14.dp))
+                    ) { Text("+ Tambah Akun", color = Color.White, fontWeight = FontWeight.Bold) }
+                    Button(
+                        onClick = { viewModel.refresh() },
+                        colors = ButtonDefaults.buttonColors(containerColor = HolderCard),
+                        shape = RoundedCornerShape(14.dp)
+                    ) { Text("Refresh", color = HolderText) }
                 }
             }
-
             item {
-                Text(
-                    "Agent Saya",
-                    fontWeight = FontWeight.Bold,
-                    color = HolderText,
-                    fontSize = 18.sp
-                )
+                Text("${accounts.size}/${HolderViewModel.MAX_ACCOUNTS} akun", color = HolderTextMuted, fontSize = 14.sp)
             }
-
-            items(accounts) { account ->
-                AccountCard(
-                    account = account,
-                    onOpen = { onOpenAgent(account) },
-                    onEdit = { editing = account },
-                    onDelete = { viewModel.removeAccount(account.id) }
-                )
-            }
-        }
-
-        if (showAddDialog) {
-            AccountDialog(
-                onDismiss = { showAddDialog = false },
-                onSave = { name, role ->
-                    viewModel.addAccount(name, "${name.lowercase().replace(" ", "")}@zin.local", role)
-                    showAddDialog = false
-                }
-            )
-        }
-        if (editing != null) {
-            AccountDialog(
-                account = editing,
-                onDismiss = { editing = null },
-                onSave = { name, role ->
-                    viewModel.updateAccount(editing!!.id, name, editing!!.email, role)
-                    editing = null
-                }
-            )
-        }
-    }
-}
-
-@Composable
-fun AccountCard(
-    account: MuseAccount,
-    onOpen: () -> Unit,
-    onEdit: () -> Unit,
-    onDelete: () -> Unit
-) {
-    var showMenu by remember { mutableStateOf(false) }
-    Card(
-        modifier = Modifier.fillMaxWidth().clickable { onOpen() },
-        colors = CardDefaults.cardColors(containerColor = HolderCard),
-        shape = RoundedCornerShape(16.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(52.dp)
-                    .clip(CircleShape)
-                    .background(HolderGradient),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    account.name.take(1).uppercase(),
-                    color = Color.White,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 22.sp
-                )
-            }
-            Spacer(modifier = Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(account.name, fontWeight = FontWeight.Bold, color = HolderText)
-                Text(account.role, color = HolderTextMuted, fontSize = 13.sp)
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth().clickable { onOpenBase() },
+                    colors = CardDefaults.cardColors(containerColor = HolderCard),
+                    shape = RoundedCornerShape(14.dp)
                 ) {
-                    RoleBadge(account.role)
                     Text(
-                        if (account.isActive) "● Online" else "○ Offline",
-                        color = if (account.isActive) HolderGreen else HolderTextMuted,
-                        fontSize = 12.sp
+                        "${messages.size} pesan menunggu agent — Ruang Base: ketuk untuk buka ruang kerja",
+                        modifier = Modifier.padding(16.dp).fillMaxWidth(),
+                        color = HolderText, fontSize = 14.sp
                     )
                 }
             }
-            Column(horizontalAlignment = Alignment.End) {
-                Box {
-                    IconButton(onClick = { showMenu = true }) {
-                        Text("⋮", color = HolderText, fontSize = 20.sp)
-                    }
-                    DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
-                        DropdownMenuItem(text = { Text("Edit") }, onClick = { showMenu = false; onEdit() })
-                        DropdownMenuItem(text = { Text("Hapus") }, onClick = { showMenu = false; onDelete() })
-                    }
-                }
-                Button(
-                    onClick = onOpen,
-                    colors = ButtonDefaults.buttonColors(containerColor = HolderCardAlt),
-                    shape = RoundedCornerShape(10.dp),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                ) { Text("Buka", color = HolderText, fontSize = 12.sp) }
-            }
-        }
-    }
-}
-
-@Composable
-fun RoleBadge(role: String) {
-    val color = when {
-        role.contains("Koordinator", ignoreCase = true) -> HolderPurple
-        role.contains("Riset", ignoreCase = true) -> HolderBlue
-        role.contains("Desain", ignoreCase = true) -> HolderPink
-        role.contains("Kode", ignoreCase = true) -> HolderGreen
-        else -> HolderCardAlt
-    }
-    Box(
-        modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(color.copy(alpha = 0.25f)).padding(horizontal = 6.dp, vertical = 2.dp)
-    ) {
-        Text(role, color = color, fontSize = 11.sp, fontWeight = FontWeight.Medium)
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun AccountDialog(
-    account: MuseAccount? = null,
-    onDismiss: () -> Unit,
-    onSave: (String, String) -> Unit
-) {
-    var name by remember { mutableStateOf(account?.name ?: "") }
-    var role by remember { mutableStateOf(account?.role ?: "Koordinator") }
-    var roleExpanded by remember { mutableStateOf(false) }
-    val roles = listOf("Koordinator", "Riset", "Desain", "Kode", "Umum")
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = HolderCard,
-        title = { Text(if (account == null) "Tambah Agent" else "Edit Agent", color = HolderText) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = { Text("Nama agent") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                ExposedDropdownMenuBox(expanded = roleExpanded, onExpandedChange = { roleExpanded = it }) {
-                    OutlinedTextField(
-                        value = role,
-                        onValueChange = {},
-                        readOnly = true,
-                        label = { Text("Peran") },
-                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = roleExpanded) },
-                        modifier = Modifier.menuAnchor().fillMaxWidth()
-                    )
-                    ExposedDropdownMenu(expanded = roleExpanded, onDismissRequest = { roleExpanded = false }) {
-                        roles.forEach { option ->
-                            DropdownMenuItem(
-                                text = { Text(option) },
-                                onClick = { role = option; roleExpanded = false }
+            if (accounts.isEmpty()) {
+                item {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = HolderCard),
+                        shape = RoundedCornerShape(18.dp)
+                    ) {
+                        Column(Modifier.padding(20.dp)) {
+                            Text("Belum ada akun", fontWeight = FontWeight.Bold, color = HolderText)
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                "Ketuk + Tambah Akun untuk menambah akun Muse pertama kamu. Maksimal 30 akun.",
+                                color = HolderTextMuted
                             )
                         }
                     }
                 }
+            } else {
+                items(accounts, key = { it.id }) { account ->
+                    AccountCard(
+                        account = account,
+                        onOpen = { onOpenAgent(account) },
+                        onEdit = { editing = account },
+                        onDelete = { viewModel.removeAccount(account.id) },
+                        onToggle = { viewModel.toggle(account.id) }
+                    )
+                }
+            }
+        }
+    }
+
+    if (showAddDialog) {
+        AccountDialog(
+            title = "Tambah Akun",
+            initialName = "",
+            initialEmail = "",
+            initialRole = "",
+            onDismiss = { showAddDialog = false },
+            onSave = { name, email, role ->
+                viewModel.addAccount(name, email, role)
+                showAddDialog = false
+            }
+        )
+    }
+    editing?.let { account ->
+        AccountDialog(
+            title = "Edit Akun",
+            initialName = account.name,
+            initialEmail = account.email,
+            initialRole = account.role,
+            onDismiss = { editing = null },
+            onSave = { name, email, role ->
+                viewModel.updateAccount(account.id, name, email, role)
+                editing = null
+            }
+        )
+    }
+}
+
+@Composable
+private fun AccountCard(
+    account: MuseAccount,
+    onOpen: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+    onToggle: () -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = HolderCard),
+        shape = RoundedCornerShape(20.dp)
+    ) {
+        Column(Modifier.padding(18.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier.size(56.dp).clip(CircleShape)
+                        .background(avatarColorFor(account.id.toInt())),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        account.name.firstOrNull()?.uppercase() ?: "?",
+                        color = Color.White, fontWeight = FontWeight.Bold, fontSize = 22.sp
+                    )
+                }
+                Spacer(Modifier.width(14.dp))
+                Column {
+                    Text(account.name, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = HolderText)
+                    Text(account.email, color = HolderTextMuted, fontSize = 14.sp)
+                    Spacer(Modifier.height(6.dp))
+                    RoleBadge(role = account.role)
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier.size(10.dp).clip(CircleShape)
+                        .background(if (account.isActive) HolderGreen else HolderTextMuted)
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    if (account.isActive) "Aktif — terakhir ${account.lastActive}" else "Tidak aktif — terakhir ${account.lastActive}",
+                    color = if (account.isActive) HolderGreen else HolderTextMuted, fontSize = 13.sp
+                )
+            }
+            Spacer(Modifier.height(14.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Button(
+                    onClick = onOpen,
+                    colors = ButtonDefaults.buttonColors(containerColor = HolderPurple),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.background(HolderGradient, RoundedCornerShape(12.dp))
+                ) { Text("Buka", color = Color.White, fontWeight = FontWeight.Bold) }
+                Button(
+                    onClick = onEdit,
+                    colors = ButtonDefaults.buttonColors(containerColor = HolderCardAlt),
+                    shape = RoundedCornerShape(12.dp)
+                ) { Text("Edit", color = HolderText) }
+                Button(
+                    onClick = onDelete,
+                    colors = ButtonDefaults.buttonColors(containerColor = HolderDanger),
+                    shape = RoundedCornerShape(12.dp)
+                ) { Text("Hapus", color = HolderDangerText) }
+            }
+            Spacer(Modifier.height(8.dp))
+            Button(
+                onClick = onToggle,
+                colors = ButtonDefaults.buttonColors(containerColor = HolderCardAlt),
+                shape = RoundedCornerShape(12.dp)
+            ) { Text(if (account.isActive) "Keluar sesi" else "Masuk sesi", color = HolderText) }
+        }
+    }
+}
+
+@Composable
+private fun RoleBadge(role: String) {
+    val cleanRole = role.trim().ifEmpty { "Anggota" }
+    val useGradient = cleanRole == "Istri Utama"
+    val solidColor = when {
+        cleanRole.startsWith("Selir") -> HolderPink
+        cleanRole == "Kepala Pelayan" -> HolderGray
+        else -> HolderPurple
+    }
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .then(
+                if (useGradient) Modifier.background(
+                    androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(HolderGold, HolderPurple))
+                ) else Modifier.background(solidColor)
+            )
+            .padding(horizontal = 10.dp, vertical = 4.dp)
+    ) {
+        Text(cleanRole, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+@Composable
+private fun AccountDialog(
+    title: String,
+    initialName: String,
+    initialEmail: String,
+    initialRole: String,
+    onDismiss: () -> Unit,
+    onSave: (String, String, String) -> Unit
+) {
+    var name by remember { mutableStateOf(initialName) }
+    var email by remember { mutableStateOf(initialEmail) }
+    var role by remember { mutableStateOf(initialRole) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = HolderCard,
+        title = { Text(title, color = HolderText) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = name, onValueChange = { name = it },
+                    label = { Text("Nama") }, singleLine = true, modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = email, onValueChange = { email = it },
+                    label = { Text("Email") }, singleLine = true, modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = role, onValueChange = { role = it },
+                    label = { Text("Peran / Role") }, singleLine = true, modifier = Modifier.fillMaxWidth()
+                )
+                Text(
+                    "Contoh peran: Istri Utama, Selir 1, Selir 2, Kepala Pelayan, atau peran bebas lainnya. Kosongkan untuk peran Anggota.",
+                    color = HolderTextMuted, fontSize = 12.sp
+                )
             }
         },
         confirmButton = {
             Button(
-                onClick = { if (name.isNotBlank()) onSave(name.trim(), role) },
+                onClick = { onSave(name, email, role) },
+                enabled = name.isNotBlank() && email.isNotBlank(),
                 colors = ButtonDefaults.buttonColors(containerColor = HolderPurple)
             ) { Text("Simpan", color = Color.White) }
         },
