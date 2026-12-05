@@ -41,7 +41,7 @@ fun SettingsScreen(onBack: () -> Unit = {}) {
                 Text("Tentang Aplikasi", fontWeight = FontWeight.Bold, color = HolderText)
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "Nuwa Muse Holder v3\nDibuat untuk Zin dengan Kotlin, Gradle, dan Jetpack Compose.\nTampilan Holder 30 akun + ruang kerja Base (ZinBase).",
+                    "Nuwa Muse Holder v4\nDibuat untuk Zin dengan Kotlin, Gradle, dan Jetpack Compose.\nHolder 30 akun + ruang kerja Base (ZinBase) + login muse.ai per agent.",
                     color = HolderTextMuted
                 )
             }
