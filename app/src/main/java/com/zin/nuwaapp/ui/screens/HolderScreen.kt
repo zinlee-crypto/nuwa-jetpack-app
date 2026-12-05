@@ -52,7 +52,7 @@ fun HolderScreen(
                             color = HolderText
                         )
                         Text(
-                            "${accounts.size} agent siap • ${accounts.count { it.isOnline }} online",
+                            "${accounts.size} agent siap • ${accounts.count { it.isActive }} online",
                             color = HolderTextMuted,
                             fontSize = 13.sp
                         )
@@ -107,7 +107,7 @@ fun HolderScreen(
                     account = account,
                     onOpen = { onOpenAgent(account) },
                     onEdit = { editing = account },
-                    onDelete = { viewModel.removeAccount(account) }
+                    onDelete = { viewModel.removeAccount(account.id) }
                 )
             }
         }
@@ -116,7 +116,7 @@ fun HolderScreen(
             AccountDialog(
                 onDismiss = { showAddDialog = false },
                 onSave = { name, role ->
-                    viewModel.addAccount(name, role)
+                    viewModel.addAccount(name, "${name.lowercase().replace(" ", "")}@zin.local", role)
                     showAddDialog = false
                 }
             )
@@ -126,7 +126,7 @@ fun HolderScreen(
                 account = editing,
                 onDismiss = { editing = null },
                 onSave = { name, role ->
-                    viewModel.updateAccount(editing!!.id, name, role)
+                    viewModel.updateAccount(editing!!.id, name, editing!!.email, role)
                     editing = null
                 }
             )
@@ -175,8 +175,8 @@ fun AccountCard(
                 ) {
                     RoleBadge(account.role)
                     Text(
-                        if (account.isOnline) "● Online" else "○ Offline",
-                        color = if (account.isOnline) HolderGreen else HolderTextMuted,
+                        if (account.isActive) "● Online" else "○ Offline",
+                        color = if (account.isActive) HolderGreen else HolderTextMuted,
                         fontSize = 12.sp
                     )
                 }
